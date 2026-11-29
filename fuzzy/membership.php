@@ -133,23 +133,35 @@ function fuzzifikasiRumah($skor_rumah) {
 function fuzzifikasiPekerjaan($skor_pekerjaan) {
     $derajat_pekerjaan = [
         'Tidak Tetap' => 0,
+        'kontrak'  => 0,
         'Tetap'       => 0
     ];
 
-    // kategori TIDAK TETAP (kurva paling tinggi pas <= 35, kurva menurun sampai 65)
-    if ($skor_pekerjaan <= 35) {
+    // Kategori TIDAK TETAP (Penuh <= 30, turun sampai 50)
+    if ($skor_pekerjaan <= 30) {
         $derajat_pekerjaan['Tidak Tetap'] = 1;
-    } elseif ($skor_pekerjaan > 35 && $skor_pekerjaan < 65) {
-        $derajat_pekerjaan['Tidak Tetap'] = (65 - $skor_pekerjaan) / (65 - 35);
+    } elseif ($skor_pekerjaan > 30 && $skor_pekerjaan < 50) {
+        $derajat_pekerjaan['Tidak Tetap'] = (50 - $skor_pekerjaan) / (50 - 30);
     } else {
         $derajat_pekerjaan['Tidak Tetap'] = 0;
     }
 
-    // kategori TETAP (kurva naik mulai dari 35, paling tinggi pas >= 65)
-    if ($skor_pekerjaan <= 35) {
+    // Kategori kontrak (Naik 30 - 50, puncak di 50, turun 50 - 70)
+    if ($skor_pekerjaan > 30 && $skor_pekerjaan < 50) {
+        $derajat_pekerjaan['kontrak'] = ($skor_pekerjaan - 30) / (50 - 30);
+    } elseif ($skor_pekerjaan == 50) {
+        $derajat_pekerjaan['kontrak'] = 1;
+    } elseif ($skor_pekerjaan > 50 && $skor_pekerjaan < 70) {
+        $derajat_pekerjaan['kontrak'] = (70 - $skor_pekerjaan) / (70 - 50);
+    } else {
+        $derajat_pekerjaan['kontrak'] = 0;
+    }
+
+    // Kategori TETAP (Naik mulai 50, penuh >= 70)
+    if ($skor_pekerjaan <= 50) {
         $derajat_pekerjaan['Tetap'] = 0;
-    } elseif ($skor_pekerjaan > 35 && $skor_pekerjaan < 65) {
-        $derajat_pekerjaan['Tetap'] = ($skor_pekerjaan - 35) / (65 - 35);
+    } elseif ($skor_pekerjaan > 50 && $skor_pekerjaan < 70) {
+        $derajat_pekerjaan['Tetap'] = ($skor_pekerjaan - 50) / (70 - 50);
     } else {
         $derajat_pekerjaan['Tetap'] = 1;
     }
