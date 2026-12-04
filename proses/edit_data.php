@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $id = (int) $_POST['id'];
 
-    $nama_warga = mysqli_real_escape_string($conn, trim($_POST['nama_warga']));
+    $nama = mysqli_real_escape_string($conn, trim($_POST['nama']));
     $pendapatan = (int) $_POST['pendapatan'];
     $tanggungan = (int) $_POST['tanggungan'];
 
@@ -18,10 +18,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $bekerja = (int) $_POST['bekerja'];
 
-    if ($id > 0 && !empty($nama_warga) && $total_kelayakan_rumah > 0) {
+    if ($id > 0 && !empty($nama) && $total_kelayakan_rumah > 0) {
 
         $query = "UPDATE input_kriteria 
-                  SET nama_warga = ?, 
+                  SET nama = ?, 
                       pendapatan = ?, 
                       tanggungan = ?, 
                       dinding = ?, 
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         mysqli_stmt_bind_param(
             $stmt,
             "siiiiiiii",
-            $nama_warga,
+            $nama,
             $pendapatan,
             $tanggungan,
             $skor_dinding,

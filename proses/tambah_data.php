@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!empty($nama_warga) && $total_kelayakan_rumah > 0) {
         
         $query = "INSERT INTO input_kriteria 
-                  (nama_warga, pendapatan, tanggungan, dinding, lantai, atap, total_kelayakan_rumah, bekerja) 
+                  (nama, pendapatan, tanggungan, dinding, lantai, atap, total_kelayakan_rumah, bekerja) 
                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         
         $stmt = mysqli_prepare($conn, $query);

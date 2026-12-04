@@ -1,12 +1,13 @@
 <?php
 
 require_once __DIR__ . '/../config/koneksi.php';
+require_once __DIR__ . '/../views/navbar.php';
 
 // cek apakah halaman sedang dalam mode EDIT (ada parameter ?edit_id=... di URL)
 $mode_edit = false;
 $data_edit = [
     'id'         => '',
-    'nama_warga' => '',
+    'nama' => '',
     'pendapatan' => '',
     'tanggungan' => '',
     'dinding'    => '',
@@ -29,11 +30,9 @@ if (isset($_GET['edit_id'])) {
     mysqli_stmt_close($stmt_edit);
 }
 
-// 3. Ambil seluruh data warga dari database untuk ditampilkan di tabel bawah
 $query_semua = "SELECT * FROM input_kriteria ORDER BY id DESC";
 $result_semua = mysqli_query($conn, $query_semua);
 
-// helper function kecil untuk mengubah skor pekerjaan di DB menjadi label teks di tabel
 function labelPekerjaan($skor) {
     if ($skor <= 30) return "Tidak Tetap ($skor)";
     if ($skor < 70)  return "Kontrak / Informal ($skor)";
@@ -50,21 +49,6 @@ function labelPekerjaan($skor) {
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-stone-50 text-slate-800 font-sans antialiased">
-
-    <!-- NAVBAR NAVIGASI ANTAR HALAMAN -->
-    <nav class="bg-white border-b border-stone-200 shadow-sm sticky top-0 z-10">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
-            <div class="font-bold text-lg text-emerald-700 tracking-tight">
-                SPK Bansos <span class="text-slate-500 font-normal text-sm">| Fuzzy Mamdani</span>
-            </div>
-            <div class="flex gap-2 text-sm font-medium">
-                <a href="dashboard.php" class="px-3 py-2 rounded-xl text-slate-600 hover:bg-stone-100 transition">Dashboard</a>
-                <a href="data_penerima.php" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-semibold">Data Penerima</a>
-                <a href="hasil_ranking.php" class="px-3 py-2 rounded-xl text-slate-600 hover:bg-stone-100 transition">Hasil & Ranking</a>
-                <a href="knowledge_base.php" class="px-3 py-2 rounded-xl text-slate-600 hover:bg-stone-100 transition">Knowledge Base</a>
-            </div>
-        </div>
-    </nav>
 
     <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
 
@@ -125,9 +109,9 @@ function labelPekerjaan($skor) {
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap Warga</label>
-                        <input type="text" name="nama_warga" required
+                        <input type="text" name="nama" required
                                placeholder="Contoh: Siti Aminah"
-                               value="<?= htmlspecialchars($data_edit['nama_warga']) ?>"
+                               value="<?= htmlspecialchars($data_edit['nama']) ?>"
                                class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
                     </div>
 
@@ -247,7 +231,7 @@ function labelPekerjaan($skor) {
                             <?php $no = 1; while ($row = mysqli_fetch_assoc($result_semua)): ?>
                                 <tr class="hover:bg-stone-50/80 transition">
                                     <td class="py-3.5 px-4 text-slate-500"><?= $no++ ?></td>
-                                    <td class="py-3.5 px-4 font-semibold text-slate-800"><?= htmlspecialchars($row['nama_warga']) ?></td>
+                                    <td class="py-3.5 px-4 font-semibold text-slate-800"><?= htmlspecialchars($row['nama']) ?></td>
                                     <td class="py-3.5 px-4">Rp <?= number_format($row['pendapatan'], 0, ',', '.') ?></td>
                                     <td class="py-3.5 px-4 text-center"><?= $row['tanggungan'] ?> orang</td>
                                     <td class="py-3.5 px-4 text-center">
@@ -262,7 +246,7 @@ function labelPekerjaan($skor) {
                                             Edit
                                         </a>
                                         <a href="../proses/hapus_data.php?id=<?= $row['id'] ?>" 
-                                           onclick="return confirm('Yakin ingin menghapus data <?= htmlspecialchars($row['nama_warga']) ?>?')"
+                                           onclick="return confirm('Yakin ingin menghapus data <?= htmlspecialchars($row['nama']) ?>?')"
                                            class="inline-block px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition">
                                             Hapus
                                         </a>
