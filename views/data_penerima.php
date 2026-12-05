@@ -182,12 +182,12 @@ function labelPekerjaan($skor) {
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Status & Kestabilan Pekerjaan</label>
                         <select name="bekerja" required class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
                             <option value="">-- Pilih Kategori Pekerjaan --</option>
-                            <option value="15" <?= $data_edit['bekerja'] == 15 ? 'selected' : '' ?>>Tidak Bekerja / Pengangguran (Skor: 15 - Tidak Tetap)</option>
-                            <option value="30" <?= $data_edit['bekerja'] == 30 ? 'selected' : '' ?>>Buruh Harian Lepas / Serabutan (Skor: 30 - Tidak Tetap)</option>
-                            <option value="40" <?= $data_edit['bekerja'] == 40 ? 'selected' : '' ?>>Pedagang Kecil / Ojol / Informal (Skor: 40 - Irisan)</option>
-                            <option value="50" <?= $data_edit['bekerja'] == 50 ? 'selected' : '' ?>>Karyawan Kontrak (PKWT) / Honorer (Skor: 50 - Kontrak)</option>
-                            <option value="60" <?= $data_edit['bekerja'] == 60 ? 'selected' : '' ?>>Wiraswasta / Karyawan Swasta (Skor: 60 - Irisan)</option>
-                            <option value="85" <?= $data_edit['bekerja'] == 85 ? 'selected' : '' ?>>PNS / TNI / Polri / Karyawan Tetap BUMN (Skor: 85 - Tetap)</option>
+                            <option value="15" <?= $data_edit['bekerja'] == 15 ? 'selected' : '' ?>>Tidak Bekerja / Pengangguran</option>
+                            <option value="30" <?= $data_edit['bekerja'] == 30 ? 'selected' : '' ?>>Buruh Harian Lepas / Serabutan</option>
+                            <option value="40" <?= $data_edit['bekerja'] == 40 ? 'selected' : '' ?>>Pedagang Kecil / Ojol / Informal</option>
+                            <option value="50" <?= $data_edit['bekerja'] == 50 ? 'selected' : '' ?>>Karyawan Kontrak (PKWT) / Honorer</option>
+                            <option value="60" <?= $data_edit['bekerja'] == 60 ? 'selected' : '' ?>>Wiraswasta / Karyawan Swasta</option>
+                            <option value="85" <?= $data_edit['bekerja'] == 85 ? 'selected' : '' ?>>PNS / TNI / Polri / Karyawan Tetap BUMN</option>
                         </select>
                     </div>
 
