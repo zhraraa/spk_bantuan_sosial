@@ -21,6 +21,9 @@ $style_nonaktif = "px-3 py-2 rounded-xl text-slate-600 hover:bg-stone-100 transi
             <a href="hasil_ranking.php" class="<?= $halaman_aktif == 'hasil_ranking.php' ? $style_aktif : $style_nonaktif ?>">
                 Hasil & Ranking
             </a>
+             <a href="riwayat_penilaian.php" class="<?= $halaman_aktif == 'riwayat_penilaian.php' ? $style_aktif : $style_nonaktif ?>">
+                Riwayat
+            </a>
             <a href="knowledge_base.php" class="<?= $halaman_aktif == 'knowledge_base.php' ? $style_aktif : $style_nonaktif ?>">
                 Knowledge Base
             </a>

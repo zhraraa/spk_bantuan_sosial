@@ -64,7 +64,7 @@ function fuzzifikasiSemua($warga) {
 
 
 // BAGIAN 3: MEMUAT BASIS ATURAN
-// knowledge_based.php mendefinisikan $daftar_aturan (R1 - R54).
+// knowledge_based.php mendefinisikan $daftar_aturan (R1 - R81).
 function muatAturan() {
     require __DIR__ . '/knowledge_based.php';
     return $daftar_aturan;
@@ -211,37 +211,15 @@ function defuzzifikasiCentroidTitikTengah($agregasi) {
 function keanggotaanOutputKelayakan($label, $z) {
     $z = (float) $z;
 
-    if ($label === 'Tidak Layak') {
-        if ($z <= 30.0) {
-            return 1.0;
-        }
-        if ($z < 50.0) {
-            return (50.0 - $z) / 20.0;
-        }
-        return 0.0;
+    $derajatOutput = keanggotaanOutput($z);
+
+    if (!array_key_exists($label, $derajatOutput)) {
+        throw new InvalidArgumentException(
+            'Label output tidak dikenal: ' . $label
+        );
     }
 
-    if ($label === 'Dipertimbangkan') {
-        if ($z <= 30.0 || $z >= 70.0) {
-            return 0.0;
-        }
-        if ($z <= 50.0) {
-            return ($z - 30.0) / 20.0;
-        }
-        return (70.0 - $z) / 20.0;
-    }
-
-    if ($label === 'Layak') {
-        if ($z <= 50.0) {
-            return 0.0;
-        }
-        if ($z < 70.0) {
-            return ($z - 50.0) / 20.0;
-        }
-        return 1.0;
-    }
-
-    throw new InvalidArgumentException('Label output tidak dikenal: ' . $label);
+    return (float) $derajatOutput[$label];
 }
 
 function defuzzifikasiCentroidKurvaMamdani($agregasi, $jumlahInterval = 10000) {

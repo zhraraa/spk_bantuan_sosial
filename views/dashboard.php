@@ -1,8 +1,10 @@
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
 require_once __DIR__ . '/../fuzzy/mamdani.php';
+require_once __DIR__ . '/../fuzzy/hasil_penilaian.php';
 
 $pesan = "";
+$pesanError = false;
 
 // 1. Fitur Isi Sampel Data Otomatis (Jika Database Kosong)
 if (isset($_POST['isi_sampel'])) {
@@ -25,53 +27,108 @@ if (isset($_POST['isi_sampel'])) {
     $pesan = "Data sampel warga berhasil dimasukkan.";
 }
 
-// 2. Hitung & Sinkronisasi Fuzzy Mamdani
+// 2. Hitung dan simpan hasil Fuzzy Mamdani
 if (isset($_POST['proses_semua'])) {
-    $semua_hasil = prosesFuzzyDenganSkor($conn, null, 'titik_tengah');
+    try {
+        $semua_hasil = prosesFuzzyDenganSkor(
+            $conn,
+            null,
+            'titik_tengah'
+        );
 
-    foreach ($semua_hasil as $h) {
-        $id_calon = $h['id'];
-        $nama     = $h['nama'];
-        $skor     = $h['skor_akhir'];
-        $kategori = $h['kategori'];
-        $metode   = $h['metode_defuzzifikasi'];
-        $agregasi = json_encode($h['agregasi']);
-        $detail   = json_encode($h['aturan_aktif']);
+        $jumlahTersimpan = simpanBatchHasilPenilaian(
+            $conn,
+            $semua_hasil
+        );
 
-        $cek = mysqli_query($conn, "SELECT id FROM hasil_penilaian WHERE id_calon = '$id_calon'");
-        if (mysqli_num_rows($cek) > 0) {
-            mysqli_query($conn, "UPDATE hasil_penilaian SET 
-                                 skor_akhir = '$skor', kategori = '$kategori', metode_centroid = '$metode',
-                                 agregasi_json = '$agregasi', detail_json = '$detail'
-                                 WHERE id_calon = '$id_calon'");
-        } else {
-            mysqli_query($conn, "INSERT INTO hasil_penilaian (id_calon, nama_calon, skor_akhir, kategori, metode_centroid, agregasi_json, detail_json)
-                                 VALUES ('$id_calon', '$nama', '$skor', '$kategori', '$metode', '$agregasi', '$detail')");
-        }
+        $pesan = "Perhitungan Fuzzy Mamdani berhasil. "
+               . $jumlahTersimpan
+               . " hasil penilaian berhasil disimpan.";
+
+        $pesanError = false;
+
+    } catch (Throwable $e) {
+
+        error_log(
+            'Kesalahan proses penilaian: ' . $e->getMessage()
+        );
+
+        $pesan = "Gagal memproses penilaian: " . $e->getMessage();
+
+        $pesanError = true;
     }
-    $pesan = "Perhitungan Fuzzy Mamdani berhasil disinkronkan ke database.";
 }
 
-// Ambil Statistik
-$q_total = mysqli_query($conn, "SELECT COUNT(*) as total FROM input_kriteria");
+
+ // Ambil Statistik
+$q_total = mysqli_query($conn, "
+    SELECT COUNT(*) AS total
+    FROM input_kriteria
+");
+
 $total_warga = mysqli_fetch_assoc($q_total)['total'] ?? 0;
 
-$q_layak = mysqli_query($conn, "SELECT COUNT(*) as total FROM hasil_penilaian WHERE kategori = 'Layak'");
+// Mengambil hasil penilaian terbaru untuk setiap calon.
+// MAX(id) digunakan karena id merupakan AUTO_INCREMENT.
+$q_layak = mysqli_query($conn, "
+    SELECT COUNT(*) AS total
+    FROM hasil_penilaian h
+    INNER JOIN (
+        SELECT id_calon, MAX(id) AS id_terbaru
+        FROM hasil_penilaian
+        GROUP BY id_calon
+    ) terbaru ON h.id = terbaru.id_terbaru
+    WHERE h.kategori = 'Layak'
+");
+
 $total_layak = mysqli_fetch_assoc($q_layak)['total'] ?? 0;
 
-$q_cadangan = mysqli_query($conn, "SELECT COUNT(*) as total FROM hasil_penilaian WHERE kategori = 'Dipertimbangkan'");
+$q_cadangan = mysqli_query($conn, "
+    SELECT COUNT(*) AS total
+    FROM hasil_penilaian h
+    INNER JOIN (
+        SELECT id_calon, MAX(id) AS id_terbaru
+        FROM hasil_penilaian
+        GROUP BY id_calon
+    ) terbaru ON h.id = terbaru.id_terbaru
+    WHERE h.kategori = 'Dipertimbangkan'
+");
+
 $total_cadangan = mysqli_fetch_assoc($q_cadangan)['total'] ?? 0;
 
-$q_tidak = mysqli_query($conn, "SELECT COUNT(*) as total FROM hasil_penilaian WHERE kategori = 'Tidak Layak'");
+$q_tidak = mysqli_query($conn, "
+    SELECT COUNT(*) AS total
+    FROM hasil_penilaian h
+    INNER JOIN (
+        SELECT id_calon, MAX(id) AS id_terbaru
+        FROM hasil_penilaian
+        GROUP BY id_calon
+    ) terbaru ON h.id = terbaru.id_terbaru
+    WHERE h.kategori = 'Tidak Layak'
+");
+
 $total_tidak = mysqli_fetch_assoc($q_tidak)['total'] ?? 0;
 
-// Ambil Ranking
+
+// Ambil Ranking: hanya hasil penilaian terbaru setiap calon.
 $q_ranking = mysqli_query($conn, "
-    SELECT h.nama_calon, h.skor_akhir, h.kategori, i.pendapatan, i.tanggungan
+    SELECT
+        h.id_calon,
+        h.nama_calon,
+        h.skor_akhir,
+        h.kategori,
+        i.pendapatan,
+        i.tanggungan
     FROM hasil_penilaian h
-    JOIN input_kriteria i ON h.id_calon = i.id
-    ORDER BY h.skor_akhir DESC
+    INNER JOIN (
+        SELECT id_calon, MAX(id) AS id_terbaru
+        FROM hasil_penilaian
+        GROUP BY id_calon
+    ) terbaru ON h.id = terbaru.id_terbaru
+    INNER JOIN input_kriteria i ON h.id_calon = i.id
+    ORDER BY h.skor_akhir DESC, h.id ASC
 ");
+
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -115,9 +172,19 @@ $q_ranking = mysqli_query($conn, "
 
         <!-- Alert Notifikasi -->
         <?php if ($pesan): ?>
-            <div id="alert" class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-2xl text-sm font-medium flex items-center justify-between shadow-sm">
+            <div id="alert"
+                class="<?= $pesanError
+                    ? 'bg-rose-50 border-rose-200 text-rose-800'
+                    : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                ?> border px-5 py-3.5 rounded-2xl text-sm font-medium flex items-center justify-between shadow-sm">
+
                 <span><?= htmlspecialchars($pesan) ?></span>
-                <button onclick="document.getElementById('alert').style.display='none'" class="text-emerald-600 hover:text-emerald-900 font-bold ml-4">×</button>
+
+                <button
+                    onclick="document.getElementById('alert').style.display='none'"
+                    class="font-bold ml-4">
+                    ×
+                </button>
             </div>
         <?php endif; ?>
 

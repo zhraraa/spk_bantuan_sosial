@@ -19,9 +19,17 @@ function simpanBatchHasilPenilaian($conn, $daftarHasil) {
                    metode_centroid, agregasi_json, detail_json)
                   VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-    $conn->begin_transaction();
+    $transaksiDimulai = false;
 
     try {
+        if (!$conn->begin_transaction()) {
+            throw new RuntimeException(
+                'Gagal memulai transaksi database.'
+            );
+        }
+
+        $transaksiDimulai = true;
+
         $stmtUpdate = $conn->prepare($sqlUpdate);
         if (!$stmtUpdate) {
             throw new RuntimeException('Gagal menyiapkan update input_kriteria: ' . $conn->error);
@@ -35,6 +43,11 @@ function simpanBatchHasilPenilaian($conn, $daftarHasil) {
         $jumlahTersimpan = 0;
 
         foreach ($daftarHasil as $hasil) {
+            if (!is_array($hasil)) {
+                throw new RuntimeException(
+                    'Setiap hasil penilaian harus berupa array.'
+                );
+            }
 
             $kolomWajib = [
                 'id',
@@ -62,6 +75,47 @@ function simpanBatchHasilPenilaian($conn, $daftarHasil) {
             $idCalon = (int) $hasil['id'];
             $namaCalon = (string) $hasil['nama'];
             $metode = (string) $hasil['metode_defuzzifikasi'];
+
+            if ($idCalon <= 0) {
+                throw new RuntimeException(
+                    'ID calon penerima tidak valid.'
+                );
+            }
+
+            $stmtCek = $conn->prepare(
+                "SELECT id FROM input_kriteria
+                WHERE id = ?
+                FOR UPDATE"
+            );
+
+            if (!$stmtCek) {
+                throw new RuntimeException(
+                    'Gagal memeriksa ID calon: ' . $conn->error
+                );
+            }
+
+            $stmtCek->bind_param('i', $idCalon);
+
+            if (!$stmtCek->execute()) {
+                $errorCek = $stmtCek->error;
+                $stmtCek->close();
+
+                throw new RuntimeException(
+                    'Gagal menjalankan pemeriksaan ID calon: ' . $errorCek
+                );
+            }
+
+$stmtCek->store_result();
+
+            $calonDitemukan = ($stmtCek->num_rows === 1);
+
+            $stmtCek->close();
+
+            if (!$calonDitemukan) {
+                throw new RuntimeException(
+                    'Calon penerima dengan ID ' . $idCalon . ' tidak ditemukan.'
+                );
+            }
 
             if ($hasil['skor_akhir'] === null) {
 
@@ -147,7 +201,143 @@ function simpanBatchHasilPenilaian($conn, $daftarHasil) {
 
         return $jumlahTersimpan;
     } catch (Throwable $e) {
-        $conn->rollback();
+        if ($transaksiDimulai) {
+            $conn->rollback();
+        }
+
         throw $e;
     }
+}
+
+
+/**
+ * Mengambil seluruh riwayat penilaian.
+ *
+ * Jika $idCalon diisi, hanya riwayat calon tersebut
+ * yang akan ditampilkan.
+ */
+function ambilRiwayatHasilPenilaian($conn, $idCalon = null) {
+
+    if ($idCalon !== null) {
+        $sql = "SELECT *
+                FROM hasil_penilaian
+                WHERE id_calon = ?
+                ORDER BY created_at DESC, id DESC";
+
+        $stmt = $conn->prepare($sql);
+
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Gagal menyiapkan query riwayat: ' . $conn->error
+            );
+        }
+
+        $idCalon = (int) $idCalon;
+        $stmt->bind_param('i', $idCalon);
+
+    } else {
+
+        $sql = "SELECT *
+                FROM hasil_penilaian
+                ORDER BY created_at DESC, id DESC";
+
+        $stmt = $conn->prepare($sql);
+
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Gagal menyiapkan query riwayat: ' . $conn->error
+            );
+        }
+    }
+
+    if (!$stmt->execute()) {
+        $error = $stmt->error;
+        $stmt->close();
+
+        throw new RuntimeException(
+            'Gagal mengambil riwayat penilaian: ' . $error
+        );
+    }
+
+    $result = $stmt->get_result();
+
+    $daftarRiwayat = [];
+
+    while ($row = $result->fetch_assoc()) {
+
+        // Mengubah JSON menjadi array PHP.
+        $row['agregasi_json'] = json_decode(
+            $row['agregasi_json'] ?? '',
+            true
+        );
+
+        $row['detail_json'] = json_decode(
+            $row['detail_json'] ?? '',
+            true
+        );
+
+        $daftarRiwayat[] = $row;
+    }
+
+    $stmt->close();
+
+    return $daftarRiwayat;
+}
+
+// Mengambil satu detail riwayat berdasarkan ID penilaian.
+function ambilDetailRiwayatPenilaian($conn, $idRiwayat) {
+
+    $idRiwayat = (int) $idRiwayat;
+
+    if ($idRiwayat <= 0) {
+        throw new InvalidArgumentException(
+            'ID riwayat tidak valid.'
+        );
+    }
+
+    $sql = "SELECT *
+            FROM hasil_penilaian
+            WHERE id = ?
+            LIMIT 1";
+
+    $stmt = $conn->prepare($sql);
+
+    if (!$stmt) {
+        throw new RuntimeException(
+            'Gagal menyiapkan detail riwayat: ' . $conn->error
+        );
+    }
+
+    $stmt->bind_param('i', $idRiwayat);
+
+    if (!$stmt->execute()) {
+        $error = $stmt->error;
+        $stmt->close();
+
+        throw new RuntimeException(
+            'Gagal mengambil detail riwayat: ' . $error
+        );
+    }
+
+    $result = $stmt->get_result();
+
+    $riwayat = $result->fetch_assoc();
+
+    $stmt->close();
+
+    if (!$riwayat) {
+        return null;
+    }
+
+    $riwayat['agregasi_json'] = json_decode(
+        $riwayat['agregasi_json'] ?? '',
+        true
+    );
+
+    $riwayat['detail_json'] = json_decode(
+        $riwayat['detail_json'] ?? '',
+        true
+    );
+
+    return $riwayat;
 }

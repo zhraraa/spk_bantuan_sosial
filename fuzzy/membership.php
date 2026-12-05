@@ -3,7 +3,7 @@
 
 // 1. KRITERIA PENDAPATAN
 // kategori: rendah, sedang, tinggi
-// batas: 1.500.000 - 2.500.000 - 4.000.000
+// batas: 1.500.000 - 3.500.000 - 5.500.000
 function fuzzifikasiPendapatan($pendapatan) {
     $derajat_pendapatan = [
         'Rendah' => 0,
@@ -85,7 +85,7 @@ function fuzzifikasiTanggungan($tanggungan) {
     return $derajat_tanggungan;
 }
 
-// 3. KRITERIA KONDISI RUMAH (Skor Komposit: 0 - 100)
+// 3. KRITERIA KONDISI RUMAH (Skor Komposit: 30 - 100)
 // kategori: buruk, sedang, baik
 // batas: 40 - 65 - 90
 
