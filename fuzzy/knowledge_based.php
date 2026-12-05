@@ -1,5 +1,4 @@
 <?php
-// kombinasi: 3 Pendapatan x 3 Tanggungan x 3 Rumah x 2 Pekerjaan = 54 Aturan
 
 $daftar_aturan = [
     // KELOMPOK 1: PENDAPATAN = RENDAH (R1 - R18)
@@ -67,5 +66,36 @@ $daftar_aturan = [
     ['kode' => 'R52', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Sedikit', 'rumah' => 'Sedang', 'pekerjaan' => 'Tetap',       'keputusan' => 'Tidak Layak'],
     ['kode' => 'R53', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Sedikit', 'rumah' => 'Baik',   'pekerjaan' => 'Tidak Tetap', 'keputusan' => 'Tidak Layak'],
     ['kode' => 'R54', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Sedikit', 'rumah' => 'Baik',   'pekerjaan' => 'Tetap',       'keputusan' => 'Tidak Layak'],
+
+        // KELOMPOK 4: PEKERJAAN = KONTRAK (R55 - R81)
+    ['kode' => 'R55', 'pendapatan' => 'Rendah', 'tanggungan' => 'Banyak',  'rumah' => 'Buruk',  'pekerjaan' => 'Kontrak', 'keputusan' => 'Layak'],
+    ['kode' => 'R56', 'pendapatan' => 'Rendah', 'tanggungan' => 'Banyak',  'rumah' => 'Sedang', 'pekerjaan' => 'Kontrak', 'keputusan' => 'Layak'],
+    ['kode' => 'R57', 'pendapatan' => 'Rendah', 'tanggungan' => 'Banyak',  'rumah' => 'Baik',   'pekerjaan' => 'Kontrak', 'keputusan' => 'Layak'],
+    ['kode' => 'R58', 'pendapatan' => 'Rendah', 'tanggungan' => 'Sedang',  'rumah' => 'Buruk',  'pekerjaan' => 'Kontrak', 'keputusan' => 'Layak'],
+    ['kode' => 'R59', 'pendapatan' => 'Rendah', 'tanggungan' => 'Sedang',  'rumah' => 'Sedang', 'pekerjaan' => 'Kontrak', 'keputusan' => 'Layak'],
+    ['kode' => 'R60', 'pendapatan' => 'Rendah', 'tanggungan' => 'Sedang',  'rumah' => 'Baik',   'pekerjaan' => 'Kontrak', 'keputusan' => 'Dipertimbangkan'],
+    ['kode' => 'R61', 'pendapatan' => 'Rendah', 'tanggungan' => 'Sedikit', 'rumah' => 'Buruk',  'pekerjaan' => 'Kontrak', 'keputusan' => 'Layak'],
+    ['kode' => 'R62', 'pendapatan' => 'Rendah', 'tanggungan' => 'Sedikit', 'rumah' => 'Sedang', 'pekerjaan' => 'Kontrak', 'keputusan' => 'Dipertimbangkan'],
+    ['kode' => 'R63', 'pendapatan' => 'Rendah', 'tanggungan' => 'Sedikit', 'rumah' => 'Baik',   'pekerjaan' => 'Kontrak', 'keputusan' => 'Dipertimbangkan'],
+
+    ['kode' => 'R64', 'pendapatan' => 'Sedang', 'tanggungan' => 'Banyak',  'rumah' => 'Buruk',  'pekerjaan' => 'Kontrak', 'keputusan' => 'Layak'],
+    ['kode' => 'R65', 'pendapatan' => 'Sedang', 'tanggungan' => 'Banyak',  'rumah' => 'Sedang', 'pekerjaan' => 'Kontrak', 'keputusan' => 'Layak'],
+    ['kode' => 'R66', 'pendapatan' => 'Sedang', 'tanggungan' => 'Banyak',  'rumah' => 'Baik',   'pekerjaan' => 'Kontrak', 'keputusan' => 'Dipertimbangkan'],
+    ['kode' => 'R67', 'pendapatan' => 'Sedang', 'tanggungan' => 'Sedang',  'rumah' => 'Buruk',  'pekerjaan' => 'Kontrak', 'keputusan' => 'Layak'],
+    ['kode' => 'R68', 'pendapatan' => 'Sedang', 'tanggungan' => 'Sedang',  'rumah' => 'Sedang', 'pekerjaan' => 'Kontrak', 'keputusan' => 'Dipertimbangkan'],
+    ['kode' => 'R69', 'pendapatan' => 'Sedang', 'tanggungan' => 'Sedang',  'rumah' => 'Baik',   'pekerjaan' => 'Kontrak', 'keputusan' => 'Tidak Layak'],
+    ['kode' => 'R70', 'pendapatan' => 'Sedang', 'tanggungan' => 'Sedikit', 'rumah' => 'Buruk',  'pekerjaan' => 'Kontrak', 'keputusan' => 'Dipertimbangkan'],
+    ['kode' => 'R71', 'pendapatan' => 'Sedang', 'tanggungan' => 'Sedikit', 'rumah' => 'Sedang', 'pekerjaan' => 'Kontrak', 'keputusan' => 'Tidak Layak'],
+    ['kode' => 'R72', 'pendapatan' => 'Sedang', 'tanggungan' => 'Sedikit', 'rumah' => 'Baik',   'pekerjaan' => 'Kontrak', 'keputusan' => 'Tidak Layak'],
+
+    ['kode' => 'R73', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Banyak',  'rumah' => 'Buruk',  'pekerjaan' => 'Kontrak', 'keputusan' => 'Dipertimbangkan'],
+    ['kode' => 'R74', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Banyak',  'rumah' => 'Sedang', 'pekerjaan' => 'Kontrak', 'keputusan' => 'Dipertimbangkan'],
+    ['kode' => 'R75', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Banyak',  'rumah' => 'Baik',   'pekerjaan' => 'Kontrak', 'keputusan' => 'Tidak Layak'],
+    ['kode' => 'R76', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Sedang',  'rumah' => 'Buruk',  'pekerjaan' => 'Kontrak', 'keputusan' => 'Dipertimbangkan'],
+    ['kode' => 'R77', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Sedang',  'rumah' => 'Sedang', 'pekerjaan' => 'Kontrak', 'keputusan' => 'Tidak Layak'],
+    ['kode' => 'R78', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Sedang',  'rumah' => 'Baik',   'pekerjaan' => 'Kontrak', 'keputusan' => 'Tidak Layak'],
+    ['kode' => 'R79', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Sedikit', 'rumah' => 'Buruk',  'pekerjaan' => 'Kontrak', 'keputusan' => 'Tidak Layak'],
+    ['kode' => 'R80', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Sedikit', 'rumah' => 'Sedang', 'pekerjaan' => 'Kontrak', 'keputusan' => 'Tidak Layak'],
+    ['kode' => 'R81', 'pendapatan' => 'Tinggi', 'tanggungan' => 'Sedikit', 'rumah' => 'Baik',   'pekerjaan' => 'Kontrak', 'keputusan' => 'Tidak Layak'],
 ];
 ?>

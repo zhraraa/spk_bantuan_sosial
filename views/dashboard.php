@@ -7,11 +7,11 @@ $pesan = "";
 // 1. Fitur Isi Sampel Data Otomatis (Jika Database Kosong)
 if (isset($_POST['isi_sampel'])) {
     $samples = [
-        ['Budi Santoso', 2000000, 5, 15, 15, 15, 45, 30], // Kasus Pak Budi di PDF
-        ['Slamet Riyadi', 800000, 5, 5, 5, 10, 20, 20],   // Layak
-        ['M. Kasim', 1200000, 4, 10, 10, 15, 35, 30],      // Layak
-        ['Wagiman', 1800000, 3, 15, 20, 20, 55, 45],       // Dipertimbangkan
-        ['Hendro Gunawan', 3800000, 1, 25, 25, 25, 75, 85] // Tidak Layak
+        ['Budi Santoso', 2000000, 5, 15, 15, 15, 45, 30],
+        ['Slamet Riyadi', 800000, 5, 5, 5, 10, 20, 20],
+        ['M. Kasim', 1200000, 4, 10, 10, 15, 35, 30],
+        ['Wagiman', 1800000, 3, 15, 20, 20, 55, 45],
+        ['Hendro Gunawan', 3800000, 1, 25, 25, 25, 75, 85]
     ];
 
     foreach ($samples as $s) {
@@ -78,130 +78,207 @@ $q_ranking = mysqli_query($conn, "
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPK Bantuan Sosial - Fuzzy Mamdani</title>
-    <link rel="stylesheet" href="../assets/style.css">
+    <title>Dashboard - SPK Bantuan Sosial Fuzzy Mamdani</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8FAFC;
+        }
+    </style>
 </head>
-<body>
+<body class="text-slate-800 antialiased">
 
-<div class="navbar">
-    <span class="brand">SPK Bantuan Sosial</span>
-    <span class="subtitle">Metode Fuzzy Mamdani</span>
-</div>
+    <?php require_once __DIR__ . '/../views/navbar.php'; ?>
 
-<div class="container">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
-    <div class="header">
-        <div>
-            <h1>Dashboard Penerima Bansos</h1>
-            <p>Penilaian kelayakan dengan 54 aturan Fuzzy Mamdani dan metode Centroid</p>
+        <!-- Header Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-xl font-bold text-slate-900">Dashboard Penerima Bansos</h1>
+                <p class="text-sm text-slate-500 mt-1">Penilaian kelayakan calon penerima dengan 81 aturan Fuzzy Mamdani dan metode Centroid.</p>
+            </div>
+            <form method="POST" class="flex flex-wrap items-center gap-3">
+                <button type="submit" name="isi_sampel"
+                    class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer">
+                    Isi Data Sampel
+                </button>
+                <button type="submit" name="proses_semua"
+                    class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                    Hitung & Sinkronkan
+                </button>
+            </form>
         </div>
-        <form method="POST" class="header-actions">
-            <button type="submit" name="isi_sampel" class="btn btn-garis">Isi Data Sampel</button>
-            <button type="submit" name="proses_semua" class="btn btn-utama">Hitung &amp; Sinkronkan</button>
-        </form>
-    </div>
 
-    <?php if ($pesan): ?>
-        <div class="alert" id="alert"><?= $pesan ?></div>
-    <?php endif; ?>
+        <!-- Alert Notifikasi -->
+        <?php if ($pesan): ?>
+            <div id="alert" class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-2xl text-sm font-medium flex items-center justify-between shadow-sm">
+                <span><?= htmlspecialchars($pesan) ?></span>
+                <button onclick="document.getElementById('alert').style.display='none'" class="text-emerald-600 hover:text-emerald-900 font-bold ml-4">×</button>
+            </div>
+        <?php endif; ?>
 
-    <div class="stat-grid">
-        <div class="stat-card">
-            <div class="label"><i class="dot d-navy"></i>Total calon</div>
-            <div class="angka"><?= $total_warga ?><small>KK</small></div>
-        </div>
-        <div class="stat-card">
-            <div class="label"><i class="dot d-hijau"></i>Sangat layak</div>
-            <div class="angka"><?= $total_layak ?><small>KK</small></div>
-        </div>
-        <div class="stat-card">
-            <div class="label"><i class="dot d-kuning"></i>Dipertimbangkan</div>
-            <div class="angka"><?= $total_cadangan ?><small>KK</small></div>
-        </div>
-        <div class="stat-card">
-            <div class="label"><i class="dot d-merah"></i>Tidak layak</div>
-            <div class="angka"><?= $total_tidak ?><small>KK</small></div>
-        </div>
-    </div>
+        <!-- Kartu Statistik (4 Kolom) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                    Total Calon
+                </div>
+                <div class="mt-3 flex items-baseline gap-1.5">
+                    <span class="text-3xl font-bold text-slate-900"><?= $total_warga ?></span>
+                    <span class="text-sm font-medium text-slate-400">KK</span>
+                </div>
+            </div>
 
-    <div class="grid-utama">
-        <div class="card">
-            <h3>Proporsi keputusan</h3>
-            <div class="chart-wrap">
-                <canvas id="chartKelayakan"></canvas>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                    Layak
+                </div>
+                <div class="mt-3 flex items-baseline gap-1.5">
+                    <span class="text-3xl font-bold text-emerald-700"><?= $total_layak ?></span>
+                    <span class="text-sm font-medium text-slate-400">KK</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    Dipertimbangkan
+                </div>
+                <div class="mt-3 flex items-baseline gap-1.5">
+                    <span class="text-3xl font-bold text-amber-600"><?= $total_cadangan ?></span>
+                    <span class="text-sm font-medium text-slate-400">KK</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-rose-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                    Tidak Layak
+                </div>
+                <div class="mt-3 flex items-baseline gap-1.5">
+                    <span class="text-3xl font-bold text-rose-600"><?= $total_tidak ?></span>
+                    <span class="text-sm font-medium text-slate-400">KK</span>
+                </div>
             </div>
         </div>
 
-        <div class="card">
-            <h3>Peringkat prioritas</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Nama calon</th>
-                        <th>Pendapatan</th>
-                        <th>Tanggungan</th>
-                        <th>Skor</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (mysqli_num_rows($q_ranking) > 0): ?>
-                        <?php $rank = 1; while ($row = mysqli_fetch_assoc($q_ranking)):
-                            if ($row['kategori'] == 'Layak')               $kelas = 'layak';
-                            elseif ($row['kategori'] == 'Dipertimbangkan') $kelas = 'timbang';
-                            else                                           $kelas = 'tidak';
-                        ?>
+        <!-- Grid Utama: Grafik Proporsi & Tabel Peringkat -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Card Donut Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Proporsi Keputusan</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Distribusi status kelayakan hasil evaluasi</p>
+                </div>
+                <div class="relative h-60 my-4 flex items-center justify-center">
+                    <canvas id="chartKelayakan"></canvas>
+                </div>
+            </div>
+
+            <!-- Card Tabel Peringkat Prioritas -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden lg:col-span-2">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Peringkat Prioritas Penerima</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Diurutkan berdasarkan nilai crisp akhir (Centroid) tertinggi</p>
+                    </div>
+                    <a href="hasil_ranking.php" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3.5 py-2 rounded-xl transition">
+                        Detail Perhitungan →
+                    </a>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50/80 border-b border-slate-200/80 text-xs font-bold text-slate-500 uppercase tracking-wider">
                             <tr>
-                                <td class="rank"><?= $rank++ ?></td>
-                                <td class="nama"><?= htmlspecialchars($row['nama_calon']) ?></td>
-                                <td>Rp <?= number_format($row['pendapatan'], 0, ',', '.') ?></td>
-                                <td><?= $row['tanggungan'] ?> orang</td>
-                                <td class="skor"><?= number_format($row['skor_akhir'], 2) ?></td>
-                                <td><span class="badge <?= $kelas ?>"><?= htmlspecialchars($row['kategori']) ?></span></td>
+                                <th class="py-3.5 px-5">#</th>
+                                <th class="py-3.5 px-4">Nama Calon</th>
+                                <th class="py-3.5 px-4">Pendapatan</th>
+                                <th class="py-3.5 px-4">Tanggungan</th>
+                                <th class="py-3.5 px-4">Skor Akhir</th>
+                                <th class="py-3.5 px-5">Status</th>
                             </tr>
-                        <?php endwhile; ?>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="6" class="text-empty">
-                                Data belum terisi. Klik <b>"Isi Data Sampel"</b> lalu <b>"Hitung &amp; Sinkronkan"</b>.
-                            </td>
-                        </tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            <?php if (mysqli_num_rows($q_ranking) > 0): ?>
+                                <?php $rank = 1; while ($row = mysqli_fetch_assoc($q_ranking)):
+                                    if ($row['kategori'] == 'Layak') {
+                                        $badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200/80';
+                                    } elseif ($row['kategori'] == 'Dipertimbangkan') {
+                                        $badgeClass = 'bg-amber-50 text-amber-700 border border-amber-200/80';
+                                    } else {
+                                        $badgeClass = 'bg-rose-50 text-rose-700 border border-rose-200/80';
+                                    }
+                                ?>
+                                    <tr class="hover:bg-slate-50/80 transition">
+                                        <td class="py-3.5 px-5 font-bold text-slate-500"><?= $rank++ ?></td>
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900"><?= htmlspecialchars($row['nama_calon']) ?></td>
+                                        <td class="py-3.5 px-4 text-slate-600">Rp <?= number_format($row['pendapatan'], 0, ',', '.') ?></td>
+                                        <td class="py-3.5 px-4 text-slate-600"><?= $row['tanggungan'] ?> orang</td>
+                                        <td class="py-3.5 px-4 font-bold text-slate-900"><?= number_format($row['skor_akhir'], 2) ?></td>
+                                        <td class="py-3.5 px-5">
+                                            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold <?= $badgeClass ?>">
+                                                <?= htmlspecialchars($row['kategori']) ?>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                <?php endwhile; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="6" class="py-10 px-6 text-center text-sm text-slate-400">
+                                        Data penilaian belum tersedia. Klik <strong class="text-slate-600">"Isi Data Sampel"</strong> lalu <strong class="text-emerald-700">"Hitung & Sinkronkan"</strong>.
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
-    </div>
 
-</div>
+    </main>
 
-<script>
-    const ctx = document.getElementById('chartKelayakan').getContext('2d');
-    new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: ['Layak', 'Dipertimbangkan', 'Tidak Layak'],
-            datasets: [{
-                data: [<?= $total_layak ?>, <?= $total_cadangan ?>, <?= $total_tidak ?>],
-                backgroundColor: ['#3f8f5b', '#e0a030', '#c8453f'],
-                borderWidth: 2,
-                borderColor: '#ffffff'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '68%',
-            plugins: {
-                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }
+    <script>
+        const ctx = document.getElementById('chartKelayakan').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Layak', 'Dipertimbangkan', 'Tidak Layak'],
+                datasets: [{
+                    data: [<?= $total_layak ?>, <?= $total_cadangan ?>, <?= $total_tidak ?>],
+                    backgroundColor: ['#059669', '#F59E0B', '#F43F5E'],
+                    borderWidth: 3,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            padding: 16,
+                            font: { family: 'Plus Jakarta Sans', size: 12, weight: '500' }
+                        }
+                    }
+                }
             }
-        }
-    });
+        });
 
-    // Pesan sukses hilang sendiri setelah 4 detik
-    const alertBox = document.getElementById('alert');
-    if (alertBox) setTimeout(() => alertBox.style.display = 'none', 4000);
-</script>
+        const alertBox = document.getElementById('alert');
+        if (alertBox) setTimeout(() => alertBox.style.display = 'none', 4000);
+    </script>
 </body>
 </html>

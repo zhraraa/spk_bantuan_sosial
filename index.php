@@ -1,4 +1,4 @@
 <?php
-header("Location: views/data_penerima.php");
+header("Location: views/dashboard.php");
 exit;
 ?>
