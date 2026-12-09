@@ -33,7 +33,7 @@ if (isset($_POST['proses_semua'])) {
         $semua_hasil = prosesFuzzyDenganSkor(
             $conn,
             null,
-            'titik_tengah'
+            'kurva_mamdani'
         );
 
         $jumlahTersimpan = simpanBatchHasilPenilaian(

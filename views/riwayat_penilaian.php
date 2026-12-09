@@ -27,9 +27,9 @@ function warnaKategoriRiwayat($kategori) {
 function namaMetodeRiwayat($metode) {
     switch ($metode) {
         case 'titik_tengah':
-            return 'Titik Tengah Berbobot';
+            return 'Rata-rata Terbobot';
         case 'kurva_mamdani':
-            return 'Centroid Luas Kurva';
+            return 'Centroid Geometris';
         default:
             return $metode;
     }

@@ -64,7 +64,6 @@ function fuzzifikasiSemua($warga) {
 
 
 // BAGIAN 3: MEMUAT BASIS ATURAN
-// knowledge_based.php mendefinisikan $daftar_aturan (R1 - R81).
 function muatAturan() {
     require __DIR__ . '/knowledge_based.php';
     return $daftar_aturan;
@@ -209,14 +208,10 @@ function defuzzifikasiCentroidTitikTengah($agregasi) {
 }
 
 function keanggotaanOutputKelayakan($label, $z) {
-    $z = (float) $z;
-
-    $derajatOutput = keanggotaanOutput($z);
+    $derajatOutput = keanggotaanOutput((float) $z);
 
     if (!array_key_exists($label, $derajatOutput)) {
-        throw new InvalidArgumentException(
-            'Label output tidak dikenal: ' . $label
-        );
+        throw new InvalidArgumentException('Label output tidak dikenal: ' . $label);
     }
 
     return (float) $derajatOutput[$label];
@@ -265,7 +260,7 @@ function defuzzifikasiCentroidKurvaMamdani($agregasi, $jumlahInterval = 10000) {
 }
 
 // Fungsi utama defuzzifikasi. //
-function defuzzifikasiCentroid($agregasi, $metode = 'titik_tengah') {
+function defuzzifikasiCentroid($agregasi, $metode = 'kurva_mamdani') {
     if ($metode === 'titik_tengah') {
         return defuzzifikasiCentroidTitikTengah($agregasi);
     }
@@ -295,7 +290,7 @@ function tentukanKategoriPrioritas($skorAkhir) {
 }
 
 // Menambahkan skor akhir, metode, dan kategori ke satu hasil prosesFuzzyWarga(). //
-function tambahkanHasilDefuzzifikasi($hasilFuzzy, $metode = 'titik_tengah') {
+function tambahkanHasilDefuzzifikasi($hasilFuzzy, $metode = 'kurva_mamdani') {
     if (!isset($hasilFuzzy['agregasi'])) {
         throw new InvalidArgumentException('Hasil fuzzy tidak memiliki data agregasi.');
     }
@@ -303,7 +298,7 @@ function tambahkanHasilDefuzzifikasi($hasilFuzzy, $metode = 'titik_tengah') {
     $skorAkhir = defuzzifikasiCentroid($hasilFuzzy['agregasi'], $metode);
     $kategori = ($skorAkhir === null)
         ? 'Belum Dinilai'
-        : tentukanKategoriPrioritas($skorAkhir);
+        : tentukanKategoriPrioritas(round($skorAkhir, 2));
 
     $hasilFuzzy['skor_akhir'] = ($skorAkhir === null) ? null : round($skorAkhir, 2);
     $hasilFuzzy['kategori'] = $kategori;
@@ -313,7 +308,7 @@ function tambahkanHasilDefuzzifikasi($hasilFuzzy, $metode = 'titik_tengah') {
 }
 
 // Proses lengkap untuk satu atau semua calon penerima: fuzzifikasi -> inferensi -> agregasi -> defuzzifikasi -> kategori //
-function prosesFuzzyDenganSkor($conn, $id = null, $metode = 'titik_tengah') {
+function prosesFuzzyDenganSkor($conn, $id = null, $metode = 'kurva_mamdani') {
     $hasilFuzzy = prosesFuzzy($conn, $id);
     $hasilLengkap = [];
 
