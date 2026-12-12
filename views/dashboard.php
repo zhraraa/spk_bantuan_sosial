@@ -8,12 +8,17 @@ $pesanError = false;
 
 // 1. Fitur Isi Sampel Data Otomatis (Jika Database Kosong)
 if (isset($_POST['isi_sampel'])) {
-    $samples = [
-        ['Budi Santoso', 2000000, 5, 15, 15, 15, 45, 30],
-        ['Slamet Riyadi', 800000, 5, 5, 5, 10, 20, 20],
-        ['M. Kasim', 1200000, 4, 10, 10, 15, 35, 30],
-        ['Wagiman', 1800000, 3, 15, 20, 20, 55, 45],
-        ['Hendro Gunawan', 3800000, 1, 25, 25, 25, 75, 85]
+        $samples = [
+        ['Slamet Riyadi',   800000, 6, 10, 10, 10,  30, 15],
+        ['Siti Aminah',    1200000, 7, 10, 20, 10,  40, 30],
+        ['M. Kasim',       1500000, 4, 10, 20, 10,  40, 50],
+        ['Budi Santoso',   2500000, 4, 25, 20, 20,  65, 30],
+        ['Wagiman',        2000000, 5, 25, 20, 10,  55, 40],
+        ['Rahmat Hidayat', 3500000, 4, 25, 20, 20,  65, 50],
+        ['Dedi Kurniawan', 4500000, 4, 25, 20, 20,  65, 50],
+        ['Agus Salim',     4000000, 4, 40, 20, 20,  80, 60],
+        ['Rina Hartati',   3500000, 2, 40, 30, 20,  90, 50],
+        ['Hendro Gunawan', 6000000, 1, 40, 30, 30, 100, 85]
     ];
 
     foreach ($samples as $s) {
@@ -239,13 +244,41 @@ $q_ranking = mysqli_query($conn, "
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             <!-- Card Donut Chart -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col justify-between">
-                <div>
+            <?php
+                $total_dinilai   = $total_layak + $total_cadangan + $total_tidak;
+                $persen_layak    = $total_dinilai > 0 ? round(($total_layak / $total_dinilai) * 100) : 0;
+                $persen_cadangan = $total_dinilai > 0 ? round(($total_cadangan / $total_dinilai) * 100) : 0;
+                $persen_tidak    = $total_dinilai > 0 ? round(($total_tidak / $total_dinilai) * 100) : 0;
+            ?>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col justify-between gap-4">
+                <div class="pt-2">
                     <h3 class="text-base font-bold text-slate-900">Proporsi Keputusan</h3>
                     <p class="text-xs text-slate-500 mt-0.5">Distribusi status kelayakan hasil evaluasi</p>
                 </div>
-                <div class="relative h-60 my-4 flex items-center justify-center">
+
+                <div class="relative h-60 flex items-center justify-center">
                     <canvas id="chartKelayakan"></canvas>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 space-y-2.5 text-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="flex items-center gap-2 text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Layak
+                        </span>
+                        <span class="font-semibold text-slate-900"><?= $total_layak ?> KK <span class="text-xs font-normal text-slate-400">(<?= $persen_layak ?>%)</span></span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="flex items-center gap-2 text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Dipertimbangkan
+                        </span>
+                        <span class="font-semibold text-slate-900"><?= $total_cadangan ?> KK <span class="text-xs font-normal text-slate-400">(<?= $persen_cadangan ?>%)</span></span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="flex items-center gap-2 text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Tidak Layak
+                        </span>
+                        <span class="font-semibold text-slate-900"><?= $total_tidak ?> KK <span class="text-xs font-normal text-slate-400">(<?= $persen_tidak ?>%)</span></span>
+                    </div>
                 </div>
             </div>
 
@@ -265,12 +298,12 @@ $q_ranking = mysqli_query($conn, "
                     <table class="w-full text-left border-collapse">
                         <thead class="bg-slate-50/80 border-b border-slate-200/80 text-xs font-bold text-slate-500 uppercase tracking-wider">
                             <tr>
-                                <th class="py-3.5 px-5">#</th>
-                                <th class="py-3.5 px-4">Nama Calon</th>
-                                <th class="py-3.5 px-4">Pendapatan</th>
-                                <th class="py-3.5 px-4">Tanggungan</th>
-                                <th class="py-3.5 px-4">Skor Akhir</th>
-                                <th class="py-3.5 px-5">Status</th>
+                                <th class="py-2 px-5">#</th>
+                                <th class="py-2 px-4">Nama Calon</th>
+                                <th class="py-2 px-4">Pendapatan</th>
+                                <th class="py-2 px-4">Tanggungan</th>
+                                <th class="py-2 px-4">Skor Akhir</th>
+                                <th class="py-2 px-5">Status</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-sm">
@@ -285,12 +318,12 @@ $q_ranking = mysqli_query($conn, "
                                     }
                                 ?>
                                     <tr class="hover:bg-slate-50/80 transition">
-                                        <td class="py-3.5 px-5 font-bold text-slate-500"><?= $rank++ ?></td>
-                                        <td class="py-3.5 px-4 font-semibold text-slate-900"><?= htmlspecialchars($row['nama_calon']) ?></td>
-                                        <td class="py-3.5 px-4 text-slate-600">Rp <?= number_format($row['pendapatan'], 0, ',', '.') ?></td>
-                                        <td class="py-3.5 px-4 text-slate-600"><?= $row['tanggungan'] ?> orang</td>
-                                        <td class="py-3.5 px-4 font-bold text-slate-900"><?= number_format($row['skor_akhir'], 2) ?></td>
-                                        <td class="py-3.5 px-5">
+                                        <td class="py-2.5 px-5 font-bold text-slate-500"><?= $rank++ ?></td>
+                                        <td class="py-2.5 px-4 font-semibold text-slate-900"><?= htmlspecialchars($row['nama_calon']) ?></td>
+                                        <td class="py-2.5 px-4 text-slate-600">Rp <?= number_format($row['pendapatan'], 0, ',', '.') ?></td>
+                                        <td class="py-2.5 px-4 text-slate-600"><?= $row['tanggungan'] ?> orang</td>
+                                        <td class="py-2.5 px-4 font-bold text-slate-900"><?= number_format($row['skor_akhir'], 2) ?></td>
+                                        <td class="py-2.5 px-5">
                                             <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold <?= $badgeClass ?>">
                                                 <?= htmlspecialchars($row['kategori']) ?>
                                             </span>
@@ -332,13 +365,7 @@ $q_ranking = mysqli_query($conn, "
                 cutout: '70%',
                 plugins: {
                     legend: {
-                        position: 'bottom',
-                        labels: {
-                            usePointStyle: true,
-                            boxWidth: 8,
-                            padding: 16,
-                            font: { family: 'Plus Jakarta Sans', size: 12, weight: '500' }
-                        }
+                        display: false
                     }
                 }
             }
