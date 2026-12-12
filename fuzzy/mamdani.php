@@ -272,7 +272,7 @@ function defuzzifikasiCentroid($agregasi, $metode = 'kurva_mamdani') {
     throw new InvalidArgumentException('Metode defuzzifikasi tidak dikenal. Gunakan titik_tengah atau kurva_mamdani.');
 }
 
-// Mengubah skor akhir menjadi kategori keputusan sesuai halaman 13 PDF. Z < 50: Tidak Layak; 50 <= Z < 70: Dipertimbangkan; Z >= 70: Layak.
+// Z < 35: Tidak Layak; 35 <= Z < 65: Dipertimbangkan; Z >= 65: Layak.
 function tentukanKategoriPrioritas($skorAkhir) {
     if (!is_numeric($skorAkhir)) {
         return 'Belum Dinilai';
@@ -280,10 +280,10 @@ function tentukanKategoriPrioritas($skorAkhir) {
 
     $skorAkhir = (float) $skorAkhir;
 
-    if ($skorAkhir < 50.0) {
+    if ($skorAkhir < 35.0) {
         return 'Tidak Layak';
     }
-    if ($skorAkhir < 70.0) {
+    if ($skorAkhir < 65.0) {
         return 'Dipertimbangkan';
     }
     return 'Layak';

@@ -121,7 +121,7 @@ function labelPekerjaan($skor) {
                                placeholder="Contoh: 1500000"
                                value="<?= htmlspecialchars($data_edit['pendapatan']) ?>"
                                class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
-                        <span class="text-xs text-slate-400 mt-1 block">Rentang kurva: Rp0 – Rp6.000.000</span>
+                        <span class="text-xs text-slate-400 mt-1 block">Rentang kurva: Rp0 – Rp7.000.000</span>
                     </div>
 
                     <div>
@@ -130,7 +130,7 @@ function labelPekerjaan($skor) {
                                placeholder="Contoh: 4"
                                value="<?= htmlspecialchars($data_edit['tanggungan']) ?>"
                                class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
-                        <span class="text-xs text-slate-400 mt-1 block">Anggota keluarga yang ditanggung (0–10)</span>
+                        <span class="text-xs text-slate-400 mt-1 block">Anggota keluarga yang ditanggung (0–8)</span>
                     </div>
                 </div>
 
